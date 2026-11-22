@@ -1,0 +1,91 @@
+name: CI-CD Pipeline
+
+on:
+  push:
+    branches: [ "main", "develop" ]
+  pull_request:
+    branches: [ "main", "develop" ]
+  workflow_dispatch:
+
+jobs:
+  backend-ci-cd:
+    name: Backend (${{ matrix.service }})
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: churrasqueiro_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - gestao-service
+          - cardapio-service
+          - pedidos-service
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Set executable permissions for mvnw
+        run: chmod +x backend/${{ matrix.service }}/mvnw
+
+      - name: Build and package JAR
+        run: |
+          cd backend/${{ matrix.service }}
+          ./mvnw clean package -Dspring.datasource.url=jdbc:postgresql://localhost:5432/churrasqueiro_db
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.service }}-build
+          path: backend/${{ matrix.service }}/target/*.jar
+          retention-days: 7
+
+  frontend-check:
+    name: Frontend Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Validate frontend structure
+        run: |
+          test -f frontend/index.html || exit 1
+          test -f frontend/login/login.html || exit 1
+          test -f frontend/cardapio/cardapio.html || exit 1
+
+  pipeline-status:
+    name: Pipeline Status
+    needs: [backend-ci-cd, frontend-check]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Verify pipeline status
+        run: |
+          if [ "${{ needs.backend-ci-cd.result }}" == "success" ] && [ "${{ needs.frontend-check.result }}" == "success" ]; then
+            echo "CI/CD completed successfully."
+            exit 0
+          else
+            echo "CI/CD failed."
+            exit 1
+          fi
