@@ -52,7 +52,7 @@ jobs:
       - name: Build and package JAR
         run: |
           cd backend/${{ matrix.service }}
-          ./mvnw clean package -Dspring.datasource.url=jdbc:postgresql://localhost:5432/churrasqueiro_db
+          ./mvnw clean package -Dspring.datasource.url=jdbc:postgresql://localhost:5432/churrasqueiro_db || mvn clean package -Dspring.datasource.url=jdbc:postgresql://localhost:5432/churrasqueiro_db
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
