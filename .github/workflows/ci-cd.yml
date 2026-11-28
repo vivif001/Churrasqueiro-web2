@@ -29,6 +29,7 @@ jobs:
 
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         service:
           - gestao-service
@@ -46,13 +47,17 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Set executable permissions for mvnw
-        run: chmod +x backend/${{ matrix.service }}/mvnw
-
       - name: Build and package JAR
         run: |
           cd backend/${{ matrix.service }}
-          ./mvnw clean package -Dspring.datasource.url=jdbc:postgresql://localhost:5432/churrasqueiro_db || mvn clean package -Dspring.datasource.url=jdbc:postgresql://localhost:5432/churrasqueiro_db
+          for i in 1 2 3; do
+            mvn -B -ntp clean package -Dspring.datasource.url=jdbc:postgresql://localhost:5432/churrasqueiro_db && exit 0
+            if [ $i -lt 3 ]; then
+              echo "Maven Central returned an error (attempt $i). Retrying in 15s..."
+              sleep 15
+            fi
+          done
+          exit 1
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
