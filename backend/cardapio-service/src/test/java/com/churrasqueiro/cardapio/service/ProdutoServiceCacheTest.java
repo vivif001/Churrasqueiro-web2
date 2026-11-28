@@ -86,7 +86,6 @@ class ProdutoServiceCacheTest {
         assertEquals(1, segundaChamada.size());
         assertEquals("Picanha Burger", segundaChamada.get(0).getNome());
 
-        // Garante que o repositório (banco) foi consultado APENAS 1 vez
         verify(repository, times(1)).findAll();
     }
 
@@ -95,10 +94,8 @@ class ProdutoServiceCacheTest {
         when(repository.findAll()).thenReturn(List.of(produtoExemplo));
         when(repository.save(any(Produto.class))).thenReturn(produtoExemplo);
 
-        // 1ª leitura -> vai ao banco e popula o cache
         produtoService.listarTodos(null, null, null);
 
-        // Escrita -> deve invalidar o cache (@CacheEvict)
         ProdutoRequestDTO novoProduto = new ProdutoRequestDTO();
         novoProduto.setNome("Costela Smash");
         novoProduto.setCategoria(CategoriaProduto.SMASHES);
@@ -106,7 +103,6 @@ class ProdutoServiceCacheTest {
         novoProduto.setDescricao("Smash de costela");
         produtoService.salvar(novoProduto);
 
-        // 2ª leitura -> como o cache foi limpo, precisa ir ao banco novamente
         produtoService.listarTodos(null, null, null);
 
         verify(repository, times(2)).findAll();
