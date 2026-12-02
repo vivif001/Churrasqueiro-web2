@@ -47,12 +47,21 @@ function salvarCacheLocal(lista) {
   } catch (_) {}
 }
 
+function getAuthHeadersEquipe(extraHeaders = {}) {
+  const headers = { ...extraHeaders };
+  const token = localStorage.getItem('jwt_token') || JSON.parse(localStorage.getItem('usuario_logado') || '{}')?.token;
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  return headers;
+}
+
 const equipeService = {
   async listar() {
     try {
       const response = await fetch(GESTAO_API_URL, {
         method: 'GET',
-        headers: { 'Accept': 'application/json' }
+        headers: getAuthHeadersEquipe({ 'Accept': 'application/json' })
       });
 
       if (!response.ok) {
@@ -70,7 +79,9 @@ const equipeService = {
 
   async buscarPorId(id) {
     try {
-      const response = await fetch(`${GESTAO_API_URL}/${id}`);
+      const response = await fetch(`${GESTAO_API_URL}/${id}`, {
+        headers: getAuthHeadersEquipe()
+      });
       if (!response.ok) throw new Error('Não encontrado no servidor');
       return await response.json();
     } catch (_) {
@@ -83,7 +94,7 @@ const equipeService = {
     try {
       const response = await fetch(GESTAO_API_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeadersEquipe({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(dto)
       });
 
@@ -119,7 +130,7 @@ const equipeService = {
     try {
       const response = await fetch(`${GESTAO_API_URL}/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeadersEquipe({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(dto)
       });
 
@@ -158,7 +169,8 @@ const equipeService = {
   async deletar(id) {
     try {
       const response = await fetch(`${GESTAO_API_URL}/${id}`, {
-        method: 'DELETE'
+        method: 'DELETE',
+        headers: getAuthHeadersEquipe()
       });
       if (!response.ok && response.status !== 204) {
         throw new Error('Falha ao excluir no servidor');

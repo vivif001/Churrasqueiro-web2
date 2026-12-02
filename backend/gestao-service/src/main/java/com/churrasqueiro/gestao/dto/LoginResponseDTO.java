@@ -14,5 +14,6 @@ public class LoginResponseDTO {
     private String nome;
     private String email;
     private Cargo cargo;
+    private String token;
     private String mensagem;
 }

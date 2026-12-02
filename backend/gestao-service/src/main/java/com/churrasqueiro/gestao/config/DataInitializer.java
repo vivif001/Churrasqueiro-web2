@@ -6,18 +6,19 @@ import com.churrasqueiro.gestao.repository.FuncionarioRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Configuration
 public class DataInitializer {
 
     @Bean
-    public CommandLineRunner seedDatabase(FuncionarioRepository repository) {
+    public CommandLineRunner seedDatabase(FuncionarioRepository repository, PasswordEncoder passwordEncoder) {
         return args -> {
             if (repository.count() == 0) {
                 repository.save(Funcionario.builder()
                         .nome("Administrador Chefe")
                         .email("admin@hamburgueria.com")
-                        .senha("admin123")
+                        .senha(passwordEncoder.encode("admin123"))
                         .cargo(Cargo.ADMIN)
                         .ativo(true)
                         .build());
@@ -25,7 +26,7 @@ public class DataInitializer {
                 repository.save(Funcionario.builder()
                         .nome("Garçom Silva")
                         .email("garcom@hamburgueria.com")
-                        .senha("garcom123")
+                        .senha(passwordEncoder.encode("garcom123"))
                         .cargo(Cargo.GARCOM)
                         .ativo(true)
                         .build());
@@ -33,7 +34,7 @@ public class DataInitializer {
                 repository.save(Funcionario.builder()
                         .nome("Chapeiro Carlos")
                         .email("cozinheiro@hamburgueria.com")
-                        .senha("chapa123")
+                        .senha(passwordEncoder.encode("chapa123"))
                         .cargo(Cargo.COZINHEIRO)
                         .ativo(true)
                         .build());

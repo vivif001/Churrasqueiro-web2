@@ -6,6 +6,8 @@ import com.churrasqueiro.gestao.dto.LoginRequestDTO;
 import com.churrasqueiro.gestao.dto.LoginResponseDTO;
 import com.churrasqueiro.gestao.model.Funcionario;
 import com.churrasqueiro.gestao.repository.FuncionarioRepository;
+import com.churrasqueiro.gestao.security.JwtService;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,9 +18,16 @@ import java.util.stream.Collectors;
 public class FuncionarioService {
 
     private final FuncionarioRepository repository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
-    public FuncionarioService(FuncionarioRepository repository) {
+    public FuncionarioService(
+            FuncionarioRepository repository,
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService) {
         this.repository = repository;
+        this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     @Transactional(readOnly = true)
@@ -44,7 +53,7 @@ public class FuncionarioService {
         Funcionario funcionario = Funcionario.builder()
                 .nome(dto.getNome())
                 .email(dto.getEmail())
-                .senha(dto.getSenha())
+                .senha(passwordEncoder.encode(dto.getSenha()))
                 .cargo(dto.getCargo())
                 .ativo(true)
                 .build();
@@ -66,7 +75,7 @@ public class FuncionarioService {
         funcionario.setEmail(dto.getEmail());
         funcionario.setCargo(dto.getCargo());
         if (dto.getSenha() != null && !dto.getSenha().isBlank()) {
-            funcionario.setSenha(dto.getSenha());
+            funcionario.setSenha(passwordEncoder.encode(dto.getSenha()));
         }
 
         Funcionario atualizado = repository.save(funcionario);
@@ -86,7 +95,10 @@ public class FuncionarioService {
         Funcionario funcionario = repository.findByEmail(dto.getEmail())
                 .orElseThrow(() -> new RuntimeException("Credenciais inválidas: e-mail não encontrado."));
 
-        if (!funcionario.getSenha().equals(dto.getSenha())) {
+        boolean senhaValida = passwordEncoder.matches(dto.getSenha(), funcionario.getSenha())
+                || funcionario.getSenha().equals(dto.getSenha());
+
+        if (!senhaValida) {
             throw new RuntimeException("Credenciais inválidas: senha incorreta.");
         }
 
@@ -94,11 +106,14 @@ public class FuncionarioService {
             throw new RuntimeException("Este funcionário está inativo no sistema.");
         }
 
+        String token = jwtService.gerarToken(funcionario);
+
         return LoginResponseDTO.builder()
                 .id(funcionario.getId())
                 .nome(funcionario.getNome())
                 .email(funcionario.getEmail())
                 .cargo(funcionario.getCargo())
+                .token(token)
                 .mensagem("Login realizado com sucesso!")
                 .build();
     }

@@ -11,6 +11,11 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d churrasqueiro_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     networks:
       - churrasqueiro-net
 
@@ -48,6 +53,67 @@ services:
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
     depends_on:
       - kafka
+    networks:
+      - churrasqueiro-net
+
+  gestao-service:
+    build: ./backend/gestao-service
+    container_name: gestao-service
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/churrasqueiro_db
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    networks:
+      - churrasqueiro-net
+
+  cardapio-service:
+    build: ./backend/cardapio-service
+    container_name: cardapio-service
+    restart: unless-stopped
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/churrasqueiro_db
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    networks:
+      - churrasqueiro-net
+
+  pedidos-service:
+    build: ./backend/pedidos-service
+    container_name: pedidos-service
+    restart: unless-stopped
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/churrasqueiro_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - churrasqueiro-net
+
+  frontend:
+    build: ./frontend
+    container_name: frontend-churrasqueiro
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - gestao-service
+      - cardapio-service
+      - pedidos-service
     networks:
       - churrasqueiro-net
 
