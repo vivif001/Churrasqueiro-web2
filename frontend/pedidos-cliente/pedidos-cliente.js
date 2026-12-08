@@ -19,6 +19,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const staffUserPanel = document.getElementById('staffUserPanel');
     const seletorComandasBox = document.getElementById('seletorComandasBox');
     const selectComandaAtiva = document.getElementById('selectComandaAtiva');
+    const inputBuscarComanda = document.getElementById('inputBuscarComanda');
+    const btnBuscarComanda = document.getElementById('btnBuscarComanda');
 
     const usuarioLogado = typeof getUsuarioLogado === 'function' ? getUsuarioLogado() : null;
     const isStaff = Boolean(usuarioLogado && usuarioLogado.cargo);
@@ -77,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function atualizarSeletorComandas(pedidos, pedidoAtual) {
         if (!selectComandaAtiva || !seletorComandasBox) return;
 
-        if (pedidos.length > 1 || isStaff) {
+        if (isStaff && pedidos.length > 0) {
             seletorComandasBox.style.display = 'block';
 
             const currentSelected = pedidoAtual ? String(pedidoAtual.id) : '';
@@ -95,6 +97,22 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    if (btnBuscarComanda && inputBuscarComanda) {
+        btnBuscarComanda.addEventListener('click', async () => {
+            const idBuscado = Number(inputBuscarComanda.value);
+            if (!idBuscado || idBuscado <= 0) return;
+
+            const pedidoEncontrado = await pedidosClienteService.obterPedidoPorId(idBuscado);
+            if (!pedidoEncontrado) {
+                alert(`Comanda #${idBuscado} não encontrada.`);
+                return;
+            }
+
+            localStorage.setItem('churrasqueiro_ultimo_pedido_id', String(idBuscado));
+            await atualizarTudo();
+        });
+    }
+
     if (selectComandaAtiva) {
         selectComandaAtiva.addEventListener('change', () => {
             localStorage.setItem('churrasqueiro_ultimo_pedido_id', selectComandaAtiva.value);
@@ -102,11 +120,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function atualizarStatusVisual(status) {
+    function atualizarStatusVisual(status, mesaLabel) {
         etapaRecebido.classList.remove('ativa', 'concluida');
         etapaPreparo.classList.remove('ativa', 'concluida');
         etapaPronto.classList.remove('ativa', 'concluida');
         if (etapaEntregue) etapaEntregue.classList.remove('ativa', 'concluida');
+
+        const isDelivery = (mesaLabel || '').startsWith('Delivery');
+        const isRetirada = (mesaLabel || '').startsWith('Retirada');
 
         if (status === 'EM_PREPARO') {
             linhaProgresso.style.width = '35%';
@@ -124,7 +145,13 @@ document.addEventListener('DOMContentLoaded', () => {
             etapaPronto.classList.add('ativa');
 
             tituloMensagem.textContent = 'O seu pedido está pronto!';
-            subtituloMensagem.textContent = 'Tudo no ponto certo! O garçom está a caminho para levar à sua mesa.';
+            if (isDelivery) {
+                subtituloMensagem.textContent = 'Tudo pronto! O seu pedido acabou de sair para entrega.';
+            } else if (isRetirada) {
+                subtituloMensagem.textContent = 'Tudo pronto! Você já pode retirar o seu pedido no balcão.';
+            } else {
+                subtituloMensagem.textContent = 'Tudo no ponto certo! O garçom está a caminho para levar à sua mesa.';
+            }
         } else if (status === 'ENTREGUE') {
             linhaProgresso.style.width = '100%';
 
@@ -169,7 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
         numeroComanda.textContent = `#${pedido.id || '101'}`;
         nomeMesa.textContent = pedido.mesa || 'Mesa 01';
 
-        atualizarStatusVisual(pedido.status || 'RECEBIDO');
+        atualizarStatusVisual(pedido.status || 'RECEBIDO', pedido.mesa || '');
 
         if (pedido.itens && pedido.itens.length > 0) {
             listaItensCliente.innerHTML = pedido.itens.map(item => `
