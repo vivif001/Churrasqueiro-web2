@@ -1,4 +1,5 @@
-const GESTAO_API_URL = 'http://localhost:8081/api/funcionarios';
+const isLocalLiveServerEquipe = window.location.protocol === 'file:' || ['5500', '5501'].includes(window.location.port);
+const GESTAO_API_URL = isLocalLiveServerEquipe ? 'http://localhost:8081/api/funcionarios' : '/api/funcionarios';
 const FUNCIONARIOS_STORAGE_KEY = 'churrasqueiro_funcionarios_local';
 
 const SEED_FUNCIONARIOS = [

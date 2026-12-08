@@ -1,4 +1,5 @@
-const API_BASE_URL = 'http://localhost:8081';
+const isLocalLiveServer = window.location.protocol === 'file:' || ['5500', '5501'].includes(window.location.port);
+const API_BASE_URL = isLocalLiveServer ? 'http://localhost:8081' : '';
 
 const loginService = {
   async autenticar(email, senha) {

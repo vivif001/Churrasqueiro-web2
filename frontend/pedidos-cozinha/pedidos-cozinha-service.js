@@ -1,4 +1,5 @@
-const PEDIDOS_API_URL = 'http://localhost:8083/api/pedidos';
+const isLocalLiveServerPedidosCoz = window.location.protocol === 'file:' || ['5500', '5501'].includes(window.location.port);
+const PEDIDOS_API_URL = isLocalLiveServerPedidosCoz ? 'http://localhost:8083/api/pedidos' : '/api/pedidos';
 const PEDIDOS_STORAGE_KEY = 'churrasqueiro_pedidos';
 
 const pedidosCozinhaService = {
