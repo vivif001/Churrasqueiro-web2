@@ -256,12 +256,39 @@
 
       <div class="sacola-footer">
         
-        <div class="sacola-mesa-box">
+        <div class="sacola-mesa-box" style="margin-bottom: 10px;">
+          <label for="selectTipoAtendimento">
+            <i class="fa-solid fa-motorcycle"></i>
+            <span>Tipo de Pedido:</span>
+          </label>
+          <select id="selectTipoAtendimento" style="width: 100%; padding: 10px; background: #18181b; color: #fff; border: 1px solid #3f3f46; border-radius: 8px;">
+            <option value="DELIVERY">Delivery (Entrega)</option>
+            <option value="RETIRADA">Retirada no Balcão</option>
+            <option value="PRESENCIAL">Presencial (Mesa)</option>
+          </select>
+        </div>
+
+        <div class="sacola-mesa-box" id="boxMesaCliente" style="display: none;">
           <label for="inputMesaCliente">
             <i class="fa-solid fa-chair"></i>
             <span>Número da Mesa / Nome:</span>
           </label>
-          <input type="text" id="inputMesaCliente" placeholder="Ex: Mesa 04 ou Balcão" value="Mesa 01" required />
+          <input type="text" id="inputMesaCliente" placeholder="Ex: Mesa 04 - João" value="Mesa 01" required />
+        </div>
+
+        <div class="sacola-mesa-box" id="boxDeliveryCliente">
+          <label for="inputNomeCliente">
+            <i class="fa-solid fa-user"></i>
+            <span>Nome e Telefone:</span>
+          </label>
+          <input type="text" id="inputNomeCliente" placeholder="Ex: João Silva - (81) 99999-9999" style="margin-bottom: 8px;" />
+          <div id="campoEnderecoWrapper">
+            <label for="inputEnderecoDelivery">
+              <i class="fa-solid fa-location-dot"></i>
+              <span>Endereço de Entrega:</span>
+            </label>
+            <input type="text" id="inputEnderecoDelivery" placeholder="Ex: Rua das Flores, 120 - Centro" />
+          </div>
         </div>
 
         <div class="sacola-obs-box">

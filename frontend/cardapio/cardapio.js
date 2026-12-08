@@ -239,11 +239,71 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  const selectTipoAtendimento = document.getElementById('selectTipoAtendimento');
+  const boxMesaCliente = document.getElementById('boxMesaCliente');
+  const boxDeliveryCliente = document.getElementById('boxDeliveryCliente');
+  const inputNomeCliente = document.getElementById('inputNomeCliente');
+  const campoEnderecoWrapper = document.getElementById('campoEnderecoWrapper');
+  const inputEnderecoDelivery = document.getElementById('inputEnderecoDelivery');
+
+  function atualizarCamposAtendimento() {
+    if (!selectTipoAtendimento) return;
+    const tipo = selectTipoAtendimento.value;
+    if (boxMesaCliente) boxMesaCliente.style.display = tipo === 'PRESENCIAL' ? 'block' : 'none';
+    if (boxDeliveryCliente) boxDeliveryCliente.style.display = tipo === 'PRESENCIAL' ? 'none' : 'block';
+    if (campoEnderecoWrapper) campoEnderecoWrapper.style.display = tipo === 'DELIVERY' ? 'block' : 'none';
+  }
+
+  if (selectTipoAtendimento) {
+    const optPresencial = selectTipoAtendimento.querySelector('option[value="PRESENCIAL"]');
+    if (optPresencial && !isStaff) {
+      optPresencial.remove();
+    }
+
+    try {
+      const dadosAtendimento = JSON.parse(localStorage.getItem('churrasqueiro_atendimento') || 'null');
+      if (isStaff) {
+        selectTipoAtendimento.value = 'PRESENCIAL';
+      } else if (dadosAtendimento && dadosAtendimento.tipo) {
+        selectTipoAtendimento.value = dadosAtendimento.tipo;
+        if (inputNomeCliente && dadosAtendimento.nome) {
+          inputNomeCliente.value = dadosAtendimento.telefone
+            ? `${dadosAtendimento.nome} - ${dadosAtendimento.telefone}`
+            : dadosAtendimento.nome;
+        }
+        if (inputEnderecoDelivery && dadosAtendimento.endereco) {
+          inputEnderecoDelivery.value = dadosAtendimento.endereco;
+        }
+      }
+    } catch (_) {}
+
+    atualizarCamposAtendimento();
+    selectTipoAtendimento.addEventListener('change', atualizarCamposAtendimento);
+  }
+
   btnFinalizarPedido.addEventListener('click', async () => {
     const sacola = obterSacola();
     if (sacola.length === 0) return;
 
-    const mesa = (inputMesaCliente.value || 'Mesa 01').trim();
+    const tipo = selectTipoAtendimento ? selectTipoAtendimento.value : 'DELIVERY';
+    let mesa = (inputMesaCliente ? inputMesaCliente.value : 'Mesa 01').trim();
+
+    if (tipo === 'DELIVERY') {
+      const cliente = (inputNomeCliente ? inputNomeCliente.value : '').trim();
+      const endereco = (inputEnderecoDelivery ? inputEnderecoDelivery.value : '').trim();
+      if (!cliente || !endereco) {
+        alert('Por favor, informe seu nome/telefone e o endereço de entrega.');
+        return;
+      }
+      mesa = `Delivery - ${cliente} | ${endereco}`;
+    } else if (tipo === 'RETIRADA') {
+      const cliente = (inputNomeCliente ? inputNomeCliente.value : '').trim();
+      if (!cliente) {
+        alert('Por favor, informe seu nome e telefone para retirada no balcão.');
+        return;
+      }
+      mesa = `Retirada - ${cliente}`;
+    }
     const observacoes = (inputObsCliente.value || '').trim();
     const total = sacola.reduce((acc, cur) => acc + (cur.preco * cur.quantidade), 0);
     let numero = Math.floor(100 + Math.random() * 900);
