@@ -38,6 +38,13 @@ public class PedidoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(criado);
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<PedidoResponseDTO> atualizar(
+            @PathVariable Long id,
+            @RequestBody PedidoRequestDTO dto) {
+        return ResponseEntity.ok(service.atualizarPedido(id, dto));
+    }
+
     @PatchMapping("/{id}/status")
     public ResponseEntity<PedidoResponseDTO> atualizarStatus(
             @PathVariable Long id,
