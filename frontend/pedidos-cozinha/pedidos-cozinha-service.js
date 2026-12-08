@@ -53,6 +53,19 @@ const pedidosCozinhaService = {
     return index > -1 ? pedidos[index] : null;
   },
 
+  async deletarPedido(pedidoId) {
+    const pedidos = this.obterPedidosCache().filter(p => p.id !== Number(pedidoId));
+    this.salvarPedidos(pedidos);
+
+    try {
+      await fetch(`${PEDIDOS_API_URL}/${pedidoId}`, {
+        method: 'DELETE'
+      });
+    } catch (_) {}
+
+    return true;
+  },
+
   obterPedidosCache() {
     try {
       const data = localStorage.getItem(PEDIDOS_STORAGE_KEY);

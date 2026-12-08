@@ -119,8 +119,11 @@ document.addEventListener('DOMContentLoaded', () => {
           ` : ''}
         </div>
 
-        <div class="pedido-kds-footer">
+        <div class="pedido-kds-footer" style="display: flex; gap: 8px; align-items: center;">
           ${botaoAcaoHtml}
+          <button type="button" class="btn-cancelar-pedido" data-id="${pedido.id}" title="Cancelar / Excluir Pedido" style="background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 8px; padding: 10px 12px; cursor: pointer; font-weight: 600;">
+            <i class="fa-solid fa-trash"></i>
+          </button>
         </div>
       `;
 
@@ -134,6 +137,20 @@ document.addEventListener('DOMContentLoaded', () => {
                     } else if (pedido.status === 'PRONTO') {
                         alterarStatusPedido(pedido.id, 'ENTREGUE');
                     }
+                });
+            }
+
+            const btnCancelar = card.querySelector('.btn-cancelar-pedido');
+            if (btnCancelar) {
+                btnCancelar.addEventListener('click', async () => {
+                    if (!confirm(`Deseja realmente cancelar e excluir a Comanda #${pedido.id}?`)) return;
+                    if (typeof pedidosCozinhaService !== 'undefined' && pedidosCozinhaService.deletarPedido) {
+                        await pedidosCozinhaService.deletarPedido(pedido.id);
+                    } else {
+                        const filtrados = obterPedidos().filter(p => p.id !== Number(pedido.id));
+                        salvarPedidos(filtrados);
+                    }
+                    renderizarPainel();
                 });
             }
 
