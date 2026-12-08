@@ -73,6 +73,9 @@ form.addEventListener('submit', async (e) => {
       }
     }
 
+    if (dadosUsuario.token) {
+      localStorage.setItem('jwt_token', dadosUsuario.token);
+    }
     localStorage.setItem('usuario_logado', JSON.stringify(dadosUsuario));
     window.location.href = '../cardapio/cardapio.html';
 

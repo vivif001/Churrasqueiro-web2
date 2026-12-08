@@ -3,12 +3,29 @@ function getUsuarioLogado() {
   return usuario ? JSON.parse(usuario) : null;
 }
 
+function getToken() {
+  const token = localStorage.getItem('jwt_token');
+  if (token) return token;
+  const usuario = getUsuarioLogado();
+  return usuario?.token || null;
+}
+
+function getAuthHeaders(extraHeaders = {}) {
+  const headers = { ...extraHeaders };
+  const token = getToken();
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  return headers;
+}
+
 function estaAutenticado() {
   return getUsuarioLogado() !== null;
 }
 
 function logout() {
   localStorage.removeItem('usuario_logado');
+  localStorage.removeItem('jwt_token');
   window.location.href = '../login/login.html';
 }
 
