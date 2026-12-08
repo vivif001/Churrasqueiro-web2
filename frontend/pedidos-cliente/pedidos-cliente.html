@@ -66,7 +66,17 @@
 </header>
 
 <main class="main-content">
-    <!-- Seletor de Mesas e Comandas -->
+    <div class="busca-comanda-box" style="margin-bottom: 18px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <label for="inputBuscarComanda" style="font-size: 0.9rem; color: var(--text-secondary); font-weight: 600;">
+            <i class="fa-solid fa-magnifying-glass" style="color: var(--primary-red); margin-right: 6px;"></i>
+            Consultar Comanda por Nº:
+        </label>
+        <input type="number" id="inputBuscarComanda" min="1" placeholder="Ex: 6" style="width: 120px; padding: 8px 12px; background: #18181b; border: 1px solid #27272a; border-radius: 8px; color: #fff; font-size: 0.95rem; outline: none;" />
+        <button type="button" id="btnBuscarComanda" style="padding: 8px 16px; background: var(--primary-red); color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">
+            Buscar
+        </button>
+    </div>
+
     <div class="seletor-comandas-box" id="seletorComandasBox" style="margin-bottom: 20px; display: none;">
         <label for="selectComandaAtiva" style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 6px; display: block; font-weight: 600;">
             <i class="fa-solid fa-list-check" style="color: var(--primary-red); margin-right: 6px;"></i>
