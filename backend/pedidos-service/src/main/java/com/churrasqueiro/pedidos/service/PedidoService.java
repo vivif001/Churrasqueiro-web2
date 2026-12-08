@@ -43,6 +43,10 @@ public class PedidoService {
 
     @Transactional
     public PedidoResponseDTO criarPedido(PedidoRequestDTO dto) {
+        if (dto.getItens() == null || dto.getItens().isEmpty()) {
+            throw new IllegalArgumentException("O pedido deve conter pelo menos 1 item.");
+        }
+
         Pedido pedido = new Pedido();
         pedido.setMesa(dto.getMesa() != null && !dto.getMesa().isBlank() ? dto.getMesa().trim() : "Mesa 01");
         pedido.setObservacoes(dto.getObservacoes() != null ? dto.getObservacoes().trim() : "");
@@ -51,33 +55,58 @@ public class PedidoService {
 
         BigDecimal totalCalculado = BigDecimal.ZERO;
 
-        if (dto.getItens() != null && !dto.getItens().isEmpty()) {
-            for (ItemPedidoRequestDTO itemDto : dto.getItens()) {
-                String nome = itemDto.getNome() != null ? itemDto.getNome().trim() : "Item";
-                int qtd = itemDto.getQuantidade() != null && itemDto.getQuantidade() > 0 ? itemDto.getQuantidade() : 1;
-                BigDecimal preco = itemDto.getPreco() != null ? itemDto.getPreco() : BigDecimal.ZERO;
+        for (ItemPedidoRequestDTO itemDto : dto.getItens()) {
+            String nome = itemDto.getNome() != null && !itemDto.getNome().isBlank() ? itemDto.getNome().trim() : "Item";
+            int qtd = itemDto.getQuantidade() != null ? itemDto.getQuantidade() : 1;
+            BigDecimal preco = itemDto.getPreco() != null ? itemDto.getPreco() : BigDecimal.ZERO;
 
-                ItemPedido item = new ItemPedido(nome, qtd, preco);
-                pedido.adicionarItem(item);
-
-                totalCalculado = totalCalculado.add(preco.multiply(BigDecimal.valueOf(qtd)));
+            if (qtd <= 0) {
+                throw new IllegalArgumentException("A quantidade do item '" + nome + "' deve ser maior que zero.");
             }
+            if (preco.compareTo(BigDecimal.ZERO) < 0) {
+                throw new IllegalArgumentException("O preço do item '" + nome + "' não pode ser negativo.");
+            }
+
+            ItemPedido item = new ItemPedido(nome, qtd, preco);
+            pedido.adicionarItem(item);
+
+            totalCalculado = totalCalculado.add(preco.multiply(BigDecimal.valueOf(qtd)));
         }
 
-        if (dto.getTotal() != null && dto.getTotal().compareTo(BigDecimal.ZERO) > 0) {
-            pedido.setTotal(dto.getTotal());
-        } else {
-            pedido.setTotal(totalCalculado);
-        }
+        pedido.setTotal(totalCalculado);
 
         Pedido salvo = repository.save(pedido);
         return PedidoResponseDTO.fromEntity(salvo);
     }
 
     @Transactional
+    public PedidoResponseDTO atualizarPedido(Long id, PedidoRequestDTO dto) {
+        Pedido pedido = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Pedido não encontrado com id: " + id));
+
+        if (pedido.getStatus() == StatusPedido.ENTREGUE) {
+            throw new IllegalStateException("Pedido já foi entregue e não pode ser alterado.");
+        }
+
+        if (dto.getMesa() != null && !dto.getMesa().isBlank()) {
+            pedido.setMesa(dto.getMesa().trim());
+        }
+        if (dto.getObservacoes() != null) {
+            pedido.setObservacoes(dto.getObservacoes().trim());
+        }
+
+        Pedido atualizado = repository.save(pedido);
+        return PedidoResponseDTO.fromEntity(atualizado);
+    }
+
+    @Transactional
     public PedidoResponseDTO atualizarStatus(Long id, StatusPedido novoStatus) {
         Pedido pedido = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Pedido não encontrado com id: " + id));
+
+        if (pedido.getStatus() == StatusPedido.ENTREGUE) {
+            throw new IllegalStateException("Pedido já foi entregue e não pode voltar de status.");
+        }
 
         pedido.setStatus(novoStatus);
         Pedido atualizado = repository.save(pedido);
