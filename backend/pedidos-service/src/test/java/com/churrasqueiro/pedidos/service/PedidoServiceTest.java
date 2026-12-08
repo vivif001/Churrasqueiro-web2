@@ -68,4 +68,25 @@ class PedidoServiceTest {
 
         assertThrows(IllegalStateException.class, () -> service.atualizarStatus(10L, StatusPedido.RECEBIDO));
     }
+
+    @Test
+    void deveCalcularResumoDeFaturamentoETicketMedio() {
+        Pedido p1 = new Pedido();
+        p1.setStatus(StatusPedido.ENTREGUE);
+        p1.setTotal(new BigDecimal("100.00"));
+
+        Pedido p2 = new Pedido();
+        p2.setStatus(StatusPedido.RECEBIDO);
+        p2.setTotal(new BigDecimal("50.00"));
+
+        when(repository.findAll()).thenReturn(List.of(p1, p2));
+
+        var resumo = service.obterResumo();
+
+        assertEquals(new BigDecimal("150.00"), resumo.getFaturamentoTotal());
+        assertEquals(new BigDecimal("75.00"), resumo.getTicketMedio());
+        assertEquals(2, resumo.getTotalPedidos());
+        assertEquals(1, resumo.getPedidosEntregues());
+        assertEquals(1, resumo.getPedidosEmAberto());
+    }
 }

@@ -9,6 +9,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const countEmPreparo = document.getElementById('countEmPreparo');
     const countProntos = document.getElementById('countProntos');
 
+    const resumoFaturamento = document.getElementById('resumoFaturamento');
+    const resumoTicketMedio = document.getElementById('resumoTicketMedio');
+    const resumoEntregues = document.getElementById('resumoEntregues');
+
+    function formatarMoeda(valor) {
+        return Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    async function atualizarResumoFinanceiro() {
+        if (typeof pedidosCozinhaService === 'undefined' || !pedidosCozinhaService.obterResumo) return;
+        const resumo = await pedidosCozinhaService.obterResumo();
+        if (resumoFaturamento) resumoFaturamento.textContent = formatarMoeda(resumo.faturamentoTotal);
+        if (resumoTicketMedio) resumoTicketMedio.textContent = formatarMoeda(resumo.ticketMedio);
+        if (resumoEntregues) resumoEntregues.textContent = resumo.pedidosEntregues ?? 0;
+    }
+
     function obterPedidos() {
         try {
             const data = localStorage.getItem(PEDIDOS_KEY);
@@ -36,6 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (typeof pedidosCozinhaService !== 'undefined' && pedidosCozinhaService.alterarStatus) {
             await pedidosCozinhaService.alterarStatus(pedidoId, novoStatus);
             renderizarPainel();
+            await atualizarResumoFinanceiro();
         } else {
             const pedidos = obterPedidos();
             const index = pedidos.findIndex(p => p.id === Number(pedidoId));
@@ -151,6 +168,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         salvarPedidos(filtrados);
                     }
                     renderizarPainel();
+                    await atualizarResumoFinanceiro();
                 });
             }
 
@@ -163,6 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
             await pedidosCozinhaService.obterPedidos();
         }
         renderizarPainel();
+        await atualizarResumoFinanceiro();
     }
 
     btnAtualizar.addEventListener('click', sincronizarEAtualizar);

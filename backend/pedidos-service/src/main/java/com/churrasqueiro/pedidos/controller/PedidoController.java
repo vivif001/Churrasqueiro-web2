@@ -2,6 +2,7 @@ package com.churrasqueiro.pedidos.controller;
 
 import com.churrasqueiro.pedidos.dto.PedidoRequestDTO;
 import com.churrasqueiro.pedidos.dto.PedidoResponseDTO;
+import com.churrasqueiro.pedidos.dto.PedidosResumoDTO;
 import com.churrasqueiro.pedidos.dto.StatusPedidoDTO;
 import com.churrasqueiro.pedidos.model.StatusPedido;
 import com.churrasqueiro.pedidos.service.PedidoService;
@@ -25,6 +26,11 @@ public class PedidoController {
     public ResponseEntity<List<PedidoResponseDTO>> listarTodos(
             @RequestParam(required = false) StatusPedido status) {
         return ResponseEntity.ok(service.listarTodos(status));
+    }
+
+    @GetMapping("/resumo")
+    public ResponseEntity<PedidosResumoDTO> obterResumo() {
+        return ResponseEntity.ok(service.obterResumo());
     }
 
     @GetMapping("/{id}")
