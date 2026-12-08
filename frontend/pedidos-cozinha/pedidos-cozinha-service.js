@@ -66,6 +66,32 @@ const pedidosCozinhaService = {
     return true;
   },
 
+  async obterResumo() {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 4000);
+      const res = await fetch(`${PEDIDOS_API_URL}/resumo`, { signal: controller.signal });
+      clearTimeout(timeoutId);
+      if (res.ok) {
+        return await res.json();
+      }
+    } catch (_) {}
+
+    const pedidos = this.obterPedidosCache();
+    const totalPedidos = pedidos.length;
+    const pedidosEntregues = pedidos.filter(p => p.status === 'ENTREGUE').length;
+    const faturamentoTotal = pedidos.reduce((acc, p) => acc + Number(p.total || 0), 0);
+    const ticketMedio = totalPedidos > 0 ? faturamentoTotal / totalPedidos : 0;
+
+    return {
+      faturamentoTotal,
+      ticketMedio,
+      totalPedidos,
+      pedidosEntregues,
+      pedidosEmAberto: totalPedidos - pedidosEntregues
+    };
+  },
+
   obterPedidosCache() {
     try {
       const data = localStorage.getItem(PEDIDOS_STORAGE_KEY);

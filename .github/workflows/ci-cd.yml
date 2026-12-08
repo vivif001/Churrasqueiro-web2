@@ -113,3 +113,4 @@ jobs:
             git checkout main
             git pull origin main
             sudo docker compose up -d --build
+            sudo docker compose restart frontend

@@ -3,6 +3,7 @@ package com.churrasqueiro.pedidos.service;
 import com.churrasqueiro.pedidos.dto.ItemPedidoRequestDTO;
 import com.churrasqueiro.pedidos.dto.PedidoRequestDTO;
 import com.churrasqueiro.pedidos.dto.PedidoResponseDTO;
+import com.churrasqueiro.pedidos.dto.PedidosResumoDTO;
 import com.churrasqueiro.pedidos.model.ItemPedido;
 import com.churrasqueiro.pedidos.model.Pedido;
 import com.churrasqueiro.pedidos.model.StatusPedido;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -111,6 +113,26 @@ public class PedidoService {
         pedido.setStatus(novoStatus);
         Pedido atualizado = repository.save(pedido);
         return PedidoResponseDTO.fromEntity(atualizado);
+    }
+
+    @Transactional(readOnly = true)
+    public PedidosResumoDTO obterResumo() {
+        List<Pedido> pedidos = repository.findAll();
+        long totalPedidos = pedidos.size();
+        long entregues = pedidos.stream()
+                .filter(p -> p.getStatus() == StatusPedido.ENTREGUE)
+                .count();
+        long emAberto = totalPedidos - entregues;
+
+        BigDecimal faturamentoTotal = pedidos.stream()
+                .map(p -> p.getTotal() != null ? p.getTotal() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal ticketMedio = totalPedidos > 0
+                ? faturamentoTotal.divide(BigDecimal.valueOf(totalPedidos), 2, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO;
+
+        return new PedidosResumoDTO(faturamentoTotal, ticketMedio, totalPedidos, entregues, emAberto);
     }
 
     @Transactional
