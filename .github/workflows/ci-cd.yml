@@ -94,3 +94,22 @@ jobs:
             echo "CI/CD failed."
             exit 1
           fi
+
+  deploy-aws:
+    name: Deploy to AWS EC2 (CD)
+    needs: [pipeline-status]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    steps:
+      - name: Deploy via SSH on EC2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            cd ~/Churrasqueiro-web2
+            git fetch origin
+            git checkout main
+            git pull origin main
+            sudo docker compose up -d --build
