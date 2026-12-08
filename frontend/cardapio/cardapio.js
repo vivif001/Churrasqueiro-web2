@@ -256,13 +256,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (selectTipoAtendimento) {
     const optPresencial = selectTipoAtendimento.querySelector('option[value="PRESENCIAL"]');
-    if (optPresencial && !isStaff) {
+    if (optPresencial && !isFuncionario) {
       optPresencial.remove();
     }
 
     try {
       const dadosAtendimento = JSON.parse(localStorage.getItem('churrasqueiro_atendimento') || 'null');
-      if (isStaff) {
+      if (isFuncionario) {
         selectTipoAtendimento.value = 'PRESENCIAL';
       } else if (dadosAtendimento && dadosAtendimento.tipo) {
         selectTipoAtendimento.value = dadosAtendimento.tipo;
