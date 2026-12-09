@@ -44,6 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const headerSacolaCount = document.getElementById('headerSacolaCount');
   const headerSacolaTotal = document.getElementById('headerSacolaTotal');
   const inputMesaCliente = document.getElementById('inputMesaCliente');
+  const inputNomeClienteMesa = document.getElementById('inputNomeClienteMesa');
   const inputObsCliente = document.getElementById('inputObsCliente');
   const btnFinalizarPedido = document.getElementById('btnFinalizarPedido');
 
@@ -225,6 +226,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   btnAbrirSacola.addEventListener('click', () => {
+    if (isFuncionario) {
+      carregarMesasDisponiveis();
+    }
     renderizarItensSacola();
     sacolaBackdrop.style.display = 'flex';
   });
@@ -254,6 +258,43 @@ document.addEventListener('DOMContentLoaded', () => {
     if (campoEnderecoWrapper) campoEnderecoWrapper.style.display = tipo === 'DELIVERY' ? 'block' : 'none';
   }
 
+  const MESAS_SALAO = ['Mesa 01', 'Mesa 02', 'Mesa 03', 'Mesa 04', 'Mesa 05', 'Mesa 06', 'Mesa 07', 'Mesa 08'];
+
+  async function carregarMesasDisponiveis() {
+    if (!inputMesaCliente) return;
+    const mesaParam = new URLSearchParams(window.location.search).get('mesa');
+    const valorAtual = inputMesaCliente.value;
+    let pedidosAtivos = [];
+    try {
+      const res = await fetch('/api/pedidos', { cache: 'no-store' });
+      if (res.ok) {
+        const lista = await res.json();
+        pedidosAtivos = Array.isArray(lista) ? lista.filter(p => p.status !== 'ENTREGUE') : [];
+      }
+    } catch (_) { }
+
+    inputMesaCliente.innerHTML = '';
+    let primeiraLivre = '';
+
+    MESAS_SALAO.forEach(nomeMesa => {
+      const ocupada = pedidosAtivos.some(p => (p.mesa || '').toLowerCase().includes(nomeMesa.toLowerCase()));
+      const opt = document.createElement('option');
+      opt.value = nomeMesa;
+      opt.textContent = ocupada ? `${nomeMesa} (Ocupada)` : `${nomeMesa} (Livre)`;
+      opt.disabled = ocupada;
+      if (!ocupada && !primeiraLivre) primeiraLivre = nomeMesa;
+      inputMesaCliente.appendChild(opt);
+    });
+
+    if (mesaParam && MESAS_SALAO.includes(mesaParam)) {
+      inputMesaCliente.value = mesaParam;
+    } else if (valorAtual && !inputMesaCliente.querySelector(`option[value="${valorAtual}"]`)?.disabled) {
+      inputMesaCliente.value = valorAtual;
+    } else if (primeiraLivre) {
+      inputMesaCliente.value = primeiraLivre;
+    }
+  }
+
   if (selectTipoAtendimento) {
     const optPresencial = selectTipoAtendimento.querySelector('option[value="PRESENCIAL"]');
     if (optPresencial && !isFuncionario) {
@@ -268,6 +309,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (mesaParam && inputMesaCliente) {
           inputMesaCliente.value = mesaParam;
         }
+        carregarMesasDisponiveis();
       } else if (dadosAtendimento && dadosAtendimento.tipo) {
         selectTipoAtendimento.value = dadosAtendimento.tipo;
         if (inputNomeCliente && dadosAtendimento.nome) {
@@ -291,6 +333,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const tipo = selectTipoAtendimento ? selectTipoAtendimento.value : 'DELIVERY';
     let mesa = (inputMesaCliente ? inputMesaCliente.value : 'Mesa 01').trim();
+    if (tipo === 'PRESENCIAL') {
+      if (!mesa) {
+        alert('Nenhuma mesa livre selecionada.');
+        return;
+      }
+      const nomeClienteMesa = (inputNomeClienteMesa ? inputNomeClienteMesa.value : '').trim();
+      if (nomeClienteMesa) {
+        mesa = `${mesa} - ${nomeClienteMesa}`;
+      }
+    }
 
     if (tipo === 'DELIVERY') {
       const cliente = (inputNomeCliente ? inputNomeCliente.value : '').trim();
