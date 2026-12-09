@@ -264,6 +264,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const dadosAtendimento = JSON.parse(localStorage.getItem('churrasqueiro_atendimento') || 'null');
       if (isFuncionario) {
         selectTipoAtendimento.value = 'PRESENCIAL';
+        const mesaParam = new URLSearchParams(window.location.search).get('mesa');
+        if (mesaParam && inputMesaCliente) {
+          inputMesaCliente.value = mesaParam;
+        }
       } else if (dadosAtendimento && dadosAtendimento.tipo) {
         selectTipoAtendimento.value = dadosAtendimento.tipo;
         if (inputNomeCliente && dadosAtendimento.nome) {
@@ -483,7 +487,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="card-acoes-wrapper">
           <button
             type="button"
-            class="btn-card-adicionar apenas-cliente"
+            class="btn-card-adicionar"
             ${!produto.disponivel ? 'disabled' : ''}
           >
             <i class="fa-solid ${produto.disponivel ? 'fa-plus' : 'fa-ban'}"></i>
