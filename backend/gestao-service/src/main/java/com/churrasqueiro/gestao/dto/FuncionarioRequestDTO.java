@@ -21,10 +21,11 @@ public class FuncionarioRequestDTO {
     @Email(message = "Formato de e-mail inválido")
     private String email;
 
-    @NotBlank(message = "A senha é obrigatória")
     @Size(min = 4, message = "A senha deve ter no mínimo 4 caracteres")
     private String senha;
 
     @NotNull(message = "O cargo é obrigatório (ADMIN, GARCOM, COZINHEIRO)")
     private Cargo cargo;
+
+    private Boolean ativo;
 }

@@ -46,6 +46,9 @@ public class FuncionarioService {
 
     @Transactional
     public FuncionarioResponseDTO salvar(FuncionarioRequestDTO dto) {
+        if (dto.getSenha() == null || dto.getSenha().isBlank()) {
+            throw new RuntimeException("A senha é obrigatória");
+        }
         if (repository.existsByEmail(dto.getEmail())) {
             throw new RuntimeException("Já existe um funcionário cadastrado com o e-mail: " + dto.getEmail());
         }
@@ -76,6 +79,9 @@ public class FuncionarioService {
         funcionario.setCargo(dto.getCargo());
         if (dto.getSenha() != null && !dto.getSenha().isBlank()) {
             funcionario.setSenha(passwordEncoder.encode(dto.getSenha()));
+        }
+        if (dto.getAtivo() != null) {
+            funcionario.setAtivo(dto.getAtivo());
         }
 
         Funcionario atualizado = repository.save(funcionario);

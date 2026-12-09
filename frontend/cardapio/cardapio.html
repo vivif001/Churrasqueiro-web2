@@ -271,9 +271,19 @@
         <div class="sacola-mesa-box" id="boxMesaCliente" style="display: none;">
           <label for="inputMesaCliente">
             <i class="fa-solid fa-chair"></i>
-            <span>Número da Mesa / Nome:</span>
+            <span>Selecionar Mesa:</span>
           </label>
-          <input type="text" id="inputMesaCliente" placeholder="Ex: Mesa 04 - João" value="Mesa 01" required />
+          <select id="inputMesaCliente">
+            <option value="Mesa 01">Mesa 01</option>
+            <option value="Mesa 02">Mesa 02</option>
+            <option value="Mesa 03">Mesa 03</option>
+            <option value="Mesa 04">Mesa 04</option>
+            <option value="Mesa 05">Mesa 05</option>
+            <option value="Mesa 06">Mesa 06</option>
+            <option value="Mesa 07">Mesa 07</option>
+            <option value="Mesa 08">Mesa 08</option>
+          </select>
+          <input type="text" id="inputNomeClienteMesa" placeholder="Nome do cliente na mesa (opcional)" style="margin-top: 8px;" />
         </div>
 
         <div class="sacola-mesa-box" id="boxDeliveryCliente">
@@ -471,6 +481,6 @@
 
   <script src="../shared/js/auth.js"></script>
   <script src="cardapio.service.js?v=20261209"></script>
-  <script src="cardapio.js?v=20261209"></script>
+  <script src="cardapio.js?v=20261209b"></script>
 </body>
 </html>
