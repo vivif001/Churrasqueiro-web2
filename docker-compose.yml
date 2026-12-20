@@ -171,10 +171,23 @@ services:
       - churrasqueiro-net
     restart: unless-stopped
 
+  uptime-kuma:
+    image: docker.io/louislam/uptime-kuma:1
+    container_name: uptime-kuma-churrasqueiro
+    ports:
+      - "3001:3001"
+    volumes:
+      - uptime_kuma_data:/app/data
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - churrasqueiro-net
+    restart: unless-stopped
+
 volumes:
   postgres_data:
   prometheus_data:
   grafana_data:
+  uptime_kuma_data:
 
 networks:
   churrasqueiro-net:
