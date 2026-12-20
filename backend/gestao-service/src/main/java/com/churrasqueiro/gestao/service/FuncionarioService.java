@@ -10,6 +10,11 @@ import com.churrasqueiro.gestao.security.JwtService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.churrasqueiro.gestao.dto.EsqueciSenhaRequestDTO;
+import com.churrasqueiro.gestao.dto.RedefinirSenhaRequestDTO;
+import org.springframework.kafka.core.KafkaTemplate;
+import java.security.SecureRandom;
+import java.util.Map;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -17,17 +22,22 @@ import java.util.stream.Collectors;
 @Service
 public class FuncionarioService {
 
+    private static final String TOPICO_RECUPERACAO = "recuperacao-senha";
+
     private final FuncionarioRepository repository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final KafkaTemplate<String, Object> kafkaTemplate;
 
     public FuncionarioService(
             FuncionarioRepository repository,
             PasswordEncoder passwordEncoder,
-            JwtService jwtService) {
+            JwtService jwtService,
+            KafkaTemplate<String, Object> kafkaTemplate) {
         this.repository = repository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.kafkaTemplate = kafkaTemplate;
     }
 
     @Transactional(readOnly = true)
@@ -122,5 +132,36 @@ public class FuncionarioService {
                 .token(token)
                 .mensagem("Login realizado com sucesso!")
                 .build();
+    }
+    @Transactional
+    public void solicitarRecuperacaoSenha(EsqueciSenhaRequestDTO dto) {
+        Funcionario funcionario = repository.findByEmail(dto.getEmail().trim().toLowerCase())
+                .orElseThrow(() -> new RuntimeException("Funcionário não encontrado com o e-mail informado."));
+
+        String codigo = String.format("%06d", new SecureRandom().nextInt(1_000_000));
+        funcionario.setCodigoRecuperacao(codigo);
+        repository.save(funcionario);
+
+        Map<String, String> evento = Map.of(
+                "email", funcionario.getEmail(),
+                "nome", funcionario.getNome(),
+                "codigo", codigo
+        );
+        kafkaTemplate.send(TOPICO_RECUPERACAO, funcionario.getEmail(), evento);
+    }
+
+    @Transactional
+    public void redefinirSenha(RedefinirSenhaRequestDTO dto) {
+        Funcionario funcionario = repository.findByEmail(dto.getEmail().trim().toLowerCase())
+                .orElseThrow(() -> new RuntimeException("Funcionário não encontrado."));
+
+        if (funcionario.getCodigoRecuperacao() == null
+                || !funcionario.getCodigoRecuperacao().equals(dto.getCodigo().trim())) {
+            throw new IllegalArgumentException("Código de recuperação inválido.");
+        }
+
+        funcionario.setSenha(passwordEncoder.encode(dto.getNovaSenha()));
+        funcionario.setCodigoRecuperacao(null);
+        repository.save(funcionario);
     }
 }
