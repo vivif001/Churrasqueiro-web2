@@ -1,147 +1,160 @@
-# Churrasqueiro-web2
 <div align="center">
 
-#  O Churrasqueiro — Sistema em Arquitetura de Microsserviços
+# O Churrasqueiro — Sistema em Arquitetura de Microsserviços
 
-![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)
-![Apache Kafka](https://img.shields.io/badge/Apache_Kafka-231F20?style=for-the-badge&logo=apache-kafka&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Java](https://img.shields.io/badge/Java-17%20%2F%2021-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3%20%2F%204-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-316192?style=for-the-badge&logo=postgresql&logoColor=white)
+![Apache Kafka](https://img.shields.io/badge/Apache_Kafka-3.8-231F20?style=for-the-badge&logo=apache-kafka&logoColor=white)
+![Nginx](https://img.shields.io/badge/Nginx-Proxy_Reverso-009639?style=for-the-badge&logo=nginx&logoColor=white)
+![Prometheus](https://img.shields.io/badge/Prometheus-E6522C?style=for-the-badge&logo=prometheus&logoColor=white)
+![Grafana](https://img.shields.io/badge/Grafana-F46800?style=for-the-badge&logo=grafana&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker_%2F_Podman-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 
 <p align="center">
-  <b>Plataforma completa de atendimento, gestão de cardápio digital e acompanhamento de comandas em tempo real (KDS).</b>
+  <b>Plataforma completa de atendimento, cardápio digital, mapa visual de mesas, KDS da cozinha em tempo real, observabilidade e deploy automatizado na AWS.</b>
 </p>
-
----
 
 </div>
 
-##  Sobre o Sistema
+---
 
-O **O Churrasqueiro** é um sistema completo desenvolvido sob uma arquitetura de microsserviços desacoplados. A plataforma divide-se em um frontend web dinâmico (HTML5, CSS3, JS Puro com serviços modulares) e três microsserviços Spring Boot integrados via PostgreSQL e Apache Kafka.
+## Sobre o Sistema
+
+O **O Churrasqueiro** é uma aplicação web completa construída em arquitetura de microsserviços containerizados, com proxy reverso Nginx, mensageria assíncrona com Apache Kafka, banco PostgreSQL, autenticação stateless com JWT + BCrypt, documentação interativa Swagger/OpenAPI nos 3 serviços, monitoramento com Prometheus + Grafana + Uptime Kuma e pipeline CI/CD no GitHub Actions para AWS EC2.
 
 ---
 
-##  Arquitetura do Sistema e Portas
+## Arquitetura do Sistema e Portas
 
 ```text
-                               ┌──────────────────────────┐
-                               │   Frontend Web (Client)  │
-                               └────────────┬─────────────┘
-                                            │
-        ┌───────────────────────────────────┼──────────────────────────────────┐
-        │ HTTP (8081)                       │ HTTP (8082)                      │ HTTP (8083)
-        ▼                                   ▼                                  ▼
-┌──────────────┐                   ┌──────────────┐                   ┌──────────────┐
-│gestao-service│                   │cardapio-serv.│                   │pedidos-serv. │
-│ (Autenticação)                  │  (Cardápio)  │                   │ (Comandas)   │
-└───────┬──────┘                   └───────┬──────┘                   └───────┬──────┘
-        │                                  │                                  │
-        └──────────────────────────────────┼──────────────────────────────────┘
-                                           │ (Eventos Kafka / JPA)
+                      ┌─────────────────────────────────────────┐
+                      │         Cliente / Funcionário           │
+                      └────────────────────┬────────────────────┘
+                                           │ HTTP (80 / 8080)
                                            ▼
-                            ┌──────────────────────────────┐
-                            │ PostgreSQL (5432)            │
-                            │ Apache Kafka (9092)          │
-                            └──────────────────────────────┘
+                      ┌─────────────────────────────────────────┐
+                      │      Nginx (Frontend + API Gateway)     │
+                      └───────┬────────────┬────────────┬───────┘
+                              │            │            │
+             /api/(auth|func) │  /api/prod │  /api/ped  │
+                              ▼            ▼            ▼
+                    ┌─────────────┐ ┌─────────────┐ ┌─────────────┐
+                    │gestao-serv. │ │cardapio-srv │ │pedidos-srv  │
+                    │  (:8081)    │ │  (:8082)    │ │  (:8083)    │
+                    └──────┬──────┘ └──────┬──────┘ └──────┬──────┘
+                           │               │               │
+                           └───────────────┼───────────────┘
+                                           │
+                    ┌──────────────────────┴──────────────────────┐
+                    ▼                                             ▼
+          ┌──────────────────┐                          ┌──────────────────┐
+          │ PostgreSQL (5432)│                          │Apache Kafka(9092)│
+          │ Adminer (:8088)  │                          │Kafka UI (:8085)  │
+          └──────────────────┘                          └──────────────────┘
+                                           ▲
+                    ┌──────────────────────┴──────────────────────┐
+                    │  Observabilidade & Disponibilidade          │
+                    │  Prometheus (:9090) • Grafana (:3000)       │
+                    │  Uptime Kuma (:3001)                        │
+                    └─────────────────────────────────────────────┘
 ```
 
-| Módulo / Serviço | Porta | Tecnologia Base | Descrição & Responsabilidades |
+| Serviço / Container | Porta | Tecnologia | Responsabilidades |
 | :--- | :---: | :--- | :--- |
-| **`gestao-service`** | `8081` | Spring Boot / JPA | Autenticação, controle de acessos e perfil de colaboradores. |
-| **`cardapio-service`** | `8082` | Spring Boot / JPA | Cadastro, precificação e disponibilidade dos produtos do restaurante. |
-| **`pedidos-service`** | `8083` | Spring Boot / Kafka / JPA | Gestão das comandas, cálculo de totais e fila da cozinha em tempo real. |
-| **Frontend Web** | N/A | HTML5, CSS3, ES6+ JS | Telas do Cliente, Cardápio, Login e Painel KDS da Cozinha. |
+| **`frontend`** (Nginx) | `80` / `8080` | HTML5, CSS3, JS, Nginx | Frontend estático e proxy reverso para `/api/*`. |
+| **`gestao-service`** | `8081` | Spring Boot 4, Security, JWT, Kafka | Login JWT + BCrypt, CRUD de colaboradores, recuperação de senha via Kafka (`recuperacao-senha`). |
+| **`cardapio-service`** | `8082` | Spring Boot 4, JPA, Spring Cache | Catálogo com 41 produtos, estatísticas, pausar/ativar venda e cache em memória. |
+| **`pedidos-service`** | `8083` | Spring Boot 3, JPA | Comandas presenciais/delivery/retirada, fila KDS, dashboard financeiro (`/resumo`). |
+| **`postgres`** | `5432` | PostgreSQL 16 Alpine | Banco relacional persistido (`churrasqueiro_db`). |
+| **`kafka` & `kafka-ui`** | `9092` / `8085` | Apache Kafka 3.8 (KRaft) | Mensageria de eventos e visualização de tópicos. |
+| **`prometheus` & `grafana`** | `9090` / `3000` | Prometheus + Grafana | Coleta `/actuator/prometheus` dos 3 serviços e dashboard em tempo real. |
+| **`uptime-kuma`** | `3001` | Uptime Kuma | Monitoramento visual de disponibilidade (`UP`/`DOWN`) dos serviços e banco. |
+| **`adminer`** | `8088` | Adminer | Gerenciador web do PostgreSQL. |
 
 ---
 
-## 📁 Estrutura de Pastas do Monorepo
+## Principais Funcionalidades
+
+- **Fluxo do Cliente (`index.html` e `cardapio.html`):**
+  - Escolha entre **Delivery** (com busca automática de endereço via **ViaCEP**) ou **Retirada no Balcão**.
+  - Cardápio com **41 itens reais**, filtros por categoria, busca, ordenação e envio de pedido com número de comanda.
+- **Gestão do Cardápio & Atendimento (`cardapio.html`):**
+  - Funcionários logados podem **criar/editar/pausar/excluir produtos** e também **abrir comandas** escolhendo mesas disponíveis em combobox (`Mesa 01` a `Mesa 08`).
+- **Mapa Visual de Mesas & Acompanhamento (`pedidos-cliente.html`):**
+  - Planta do salão com **desenho top-down de cada mesa e 4 cadeiras** (verde para **Livre**, cinza para **Ocupada** com nome do cliente, comanda, status e total) + seção separada para Delivery/Retirada.
+  - Linha do tempo em tempo real do pedido (`Recebido` → `Na Chapa` → `Pronto` → `Entregue`).
+- **Cozinha KDS & Dashboard Financeiro (`pedidos-cozinha.html`):**
+  - Fila em tempo real para avançar status dos pedidos e painel financeiro consolidado via `GET /api/pedidos/resumo`.
+- **Gestão de Equipe & Segurança (`equipe.html` e `login.html`):**
+  - Autenticação **JWT** com senhas em **BCrypt** e controle de acesso via Spring Security.
+  - Fluxo **"Esqueci a senha?"** assíncrono via **Apache Kafka** (tópico `recuperacao-senha`).
+- **Documentação Swagger / OpenAPI 3:**
+  - Endpoints e DTOs documentados nos 3 microsserviços.
+
+---
+
+## Estrutura de Pastas
 
 ```text
 Churrasqueiro-web2/
-├── docker-compose.yml           # Subida do PostgreSQL, Kafka e Kafka-UI
-├── README.md                    # Documentação geral do repositório
+├── .github/workflows/ci-cd.yml      # Pipeline CI/CD (Build, Testes e Deploy via SSH na AWS EC2)
+├── docker-compose.yml               # Orquestração completa dos 10 containers
+├── nginx.conf                       # Proxy reverso /api/* e servidor web
+├── observability/
+│   ├── prometheus.yml               # Scrape dos endpoints /actuator/prometheus
+│   └── grafana/                     # Datasource e dashboard provisionados automaticamente
 ├── backend/
-│   ├── gestao-service/          # Microsserviço de Gestão & Auth (Porta 8081)
-│   ├── cardapio-service/        # Microsserviço de Cardápio (Porta 8082)
-│   └── pedidos-service/         # Microsserviço de Pedidos (Porta 8083)
+│   ├── gestao-service/              # Auth JWT, Equipe, Kafka (Porta 8081)
+│   ├── cardapio-service/            # Produtos, Cache (Porta 8082)
+│   └── pedidos-service/             # Pedidos, KDS, Resumo Financeiro (Porta 8083)
 └── frontend/
-    ├── shared/                  # Estilos globais e autenticação compartilhada
-    ├── login/                   # Interface de login (login.html, login.service.js)
-    ├── cardapio/                # Cardápio interativo e sacola de compras
-    └── pedidos/                 # Telas de acompanhamento do cliente e Painel KDS da Cozinha
+    ├── index.html                   # Landing page (Delivery / Retirada + ViaCEP)
+    ├── login/                       # Login e Recuperação de Senha (Kafka)
+    ├── cardapio/                    # Cardápio, Comanda e Gestão de Produtos
+    ├── pedidos-cliente/             # Mapa Visual de Mesas e Status do Pedido
+    ├── pedidos-cozinha/             # Painel KDS da Cozinha e Resumo Financeiro
+    ├── equipe/                      # Gestão de Colaboradores
+    └── shared/                      # Autenticação JWT compartilhada e estilos base
 ```
 
 ---
 
-##  API Endpoints Mapeados
+## Como Executar com Docker / Podman
 
-###  1. Gestão e Autenticação (`gestao-service` — `http://localhost:8081`)
-* `POST /api/auth/login`: Autentica o usuário e devolve o perfil e a sessão.
+Na raiz do projeto, suba toda a stack com um único comando:
 
-###  2. Cardápio Digital (`cardapio-service` — `http://localhost:8082`)
-* `GET /api/produtos`: Lista todos os itens cadastrados no cardápio.
-* `POST /api/produtos`: Cadastra um novo produto (modo funcionário).
-* `PUT /api/produtos/{id}`: Atualiza os dados de um item existente.
-* `PATCH /api/produtos/{id}/status`: Altera a disponibilidade (pausar/ativar venda).
-* `DELETE /api/produtos/{id}`: Remove um produto do catálogo.
-
-###  3. Pedidos & Cozinha (`pedidos-service` — `http://localhost:8083`)
-* `POST /api/pedidos`: Envia um novo pedido gerado no frontend.
-* `GET /api/pedidos/cozinha`: Retorna a fila de pedidos pendentes para o painel KDS.
-* `GET /api/pedidos/{id}`: Detalha um pedido específico por ID.
-* `PATCH /api/pedidos/{id}/status`: Avança o status (`RECEBIDO` $\rightarrow$ `EM_PREPARO` $\rightarrow$ `PRONTO` $\rightarrow$ `ENTREGUE`).
-
----
-
-## 💻 Padrão de Consumo no Frontend (`Service Pattern`)
-
-O frontend isola as chamadas `fetch` em arquivos de serviço dedicados, contendo fallback automático para `localStorage` caso algum microsserviço backend esteja offline:
-
-* **`login.service.js`**: Consome `http://localhost:8081/api/auth/login`.
-* **`cardapio.service.js`**: Consome `http://localhost:8082/api/produtos`.
-* **`pedidos-cozinha.js` / `pedidos-cliente.js`**: Consome `http://localhost:8083/api/pedidos`.
-
----
-
-##  Como Executar o Sistema Completo
-
-### 1. Subir os Contêineres de Infraestrutura (PostgreSQL e Kafka)
-Na raiz do projeto, execute:
 ```bash
-docker-compose up -d
+docker compose up -d --build
 ```
-* **PostgreSQL:** `localhost:5432` (database: `churrasqueiro_db`)
-* **Kafka:** `localhost:9092`
-* **Kafka UI:** `http://localhost:8085`
+*(No Windows com Podman: `podman compose up -d --build`)*
 
-### 2. Iniciar os Microsserviços Java
+### URLs de Acesso (Localhost)
 
-Abra 3 terminais (ou execute via IDE):
-
-* **Gestão Service:**
-  ```bash
-  cd backend/gestao-service
-  ./mvnw spring-boot:run
-  ```
-* **Cardápio Service:**
-  ```bash
-  cd backend/cardapio-service
-  ./mvnw spring-boot:run
-  ```
-* **Pedidos Service:**
-  ```bash
-  cd backend/pedidos-service
-  ./mvnw spring-boot:run
-  ```
-
-### 3. Executar o Frontend
-Abra o arquivo `frontend/index.html` ou utilize uma extensão como Live Server no VS Code / servidor HTTP estático.
+| Serviço | URL | Credenciais Padrão |
+| :--- | :--- | :--- |
+| **Aplicação Web (Site)** | `http://localhost:8080` | Admin: `admin@hamburgueria.com` / `admin123` |
+| **Swagger — Gestão** | `http://localhost:8081/swagger-ui.html` | — |
+| **Swagger — Cardápio** | `http://localhost:8082/swagger-ui.html` | — |
+| **Swagger — Pedidos** | `http://localhost:8083/swagger-ui.html` | — |
+| **Grafana** | `http://localhost:3000/d/churrasqueiro-overview` | `admin` / `admin` |
+| **Prometheus** | `http://localhost:9090/targets` | — |
+| **Uptime Kuma** | `http://localhost:3001` | Cadastro no 1º acesso |
+| **Kafka UI** | `http://localhost:8085` | — |
+| **Adminer (PostgreSQL)** | `http://localhost:8088` | Server: `postgres` · User/Pass: `postgres` · DB: `churrasqueiro_db` |
 
 ---
 
-<div align="center">
-  <sub>Projeto Desenvolvido para a Disciplina de Microsserviços / Projeto Integrador</sub>
-</div>
+## Testes Automatizados e CI/CD
+
+- **Backend:** testes unitários e de integração com JUnit 5 / Spring Boot Test (cache em `cardapio-service`, regras de pedido em `pedidos-service`, JWT e segurança em `gestao-service`).
+- **GitHub Actions (`.github/workflows/ci-cd.yml`):**
+  - Em `develop` e `main`: compila e testa os 3 microsserviços com PostgreSQL de serviço e valida o frontend.
+  - Em push/merge na `main`: realiza deploy automático via SSH na instância **AWS EC2**.
+
+---
+
+## Autores
+
+- **Ingrid Vitória**
+- **Victor Montes**
