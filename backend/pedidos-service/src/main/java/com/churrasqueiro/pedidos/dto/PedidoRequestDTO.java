@@ -1,7 +1,7 @@
 package com.churrasqueiro.pedidos.dto;
 
+import com.churrasqueiro.pedidos.model.FormaPagamento;
 import io.swagger.v3.oas.annotations.media.Schema;
-
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -16,6 +16,8 @@ public class PedidoRequestDTO {
 
     @Schema(description = "Valor total do pedido", example = "129.80")
     private BigDecimal total;
+    @Schema(description = "Forma de pagamento do pedido", example = "PIX")
+    private FormaPagamento formaPagamento;
 
     @Schema(description = "Lista de itens que compõem o pedido")
     private List<ItemPedidoRequestDTO> itens;
@@ -30,6 +32,9 @@ public class PedidoRequestDTO {
 
     public BigDecimal getTotal() { return total; }
     public void setTotal(BigDecimal total) { this.total = total; }
+
+    public FormaPagamento getFormaPagamento() { return formaPagamento; }
+    public void setFormaPagamento(FormaPagamento formaPagamento) { this.formaPagamento = formaPagamento; }
 
     public List<ItemPedidoRequestDTO> getItens() { return itens; }
     public void setItens(List<ItemPedidoRequestDTO> itens) { this.itens = itens; }

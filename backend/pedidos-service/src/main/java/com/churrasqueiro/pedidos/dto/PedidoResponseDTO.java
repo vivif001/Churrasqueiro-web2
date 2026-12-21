@@ -1,6 +1,8 @@
 package com.churrasqueiro.pedidos.dto;
 
+import com.churrasqueiro.pedidos.model.FormaPagamento;
 import com.churrasqueiro.pedidos.model.Pedido;
+import com.churrasqueiro.pedidos.model.StatusPagamento;
 import com.churrasqueiro.pedidos.model.StatusPedido;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -26,6 +28,11 @@ public class PedidoResponseDTO {
 
     @Schema(description = "Valor total do pedido", example = "129.80")
     private BigDecimal total;
+    @Schema(description = "Forma de pagamento selecionada", example = "PIX")
+    private FormaPagamento formaPagamento;
+
+    @Schema(description = "Status do pagamento do pedido", example = "PENDENTE")
+    private StatusPagamento statusPagamento;
 
     @Schema(description = "Data e hora de criação do pedido", example = "2026-12-14T10:30:00")
     private LocalDateTime dataCriacao;
@@ -46,6 +53,8 @@ public class PedidoResponseDTO {
         dto.setStatus(entity.getStatus());
         dto.setObservacoes(entity.getObservacoes());
         dto.setTotal(entity.getTotal());
+        dto.setFormaPagamento(entity.getFormaPagamento() != null ? entity.getFormaPagamento() : FormaPagamento.ESPECIE);
+        dto.setStatusPagamento(entity.getStatusPagamento() != null ? entity.getStatusPagamento() : StatusPagamento.PENDENTE);
         dto.setDataCriacao(entity.getDataCriacao());
         dto.setCriadoEm(entity.getDataCriacao());
         if (entity.getItens() != null) {
@@ -70,6 +79,12 @@ public class PedidoResponseDTO {
 
     public BigDecimal getTotal() { return total; }
     public void setTotal(BigDecimal total) { this.total = total; }
+
+    public FormaPagamento getFormaPagamento() { return formaPagamento; }
+    public void setFormaPagamento(FormaPagamento formaPagamento) { this.formaPagamento = formaPagamento; }
+
+    public StatusPagamento getStatusPagamento() { return statusPagamento; }
+    public void setStatusPagamento(StatusPagamento statusPagamento) { this.statusPagamento = statusPagamento; }
 
     public LocalDateTime getDataCriacao() { return dataCriacao; }
     public void setDataCriacao(LocalDateTime dataCriacao) { this.dataCriacao = dataCriacao; }

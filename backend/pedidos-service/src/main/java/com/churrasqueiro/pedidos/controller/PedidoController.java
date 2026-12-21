@@ -104,6 +104,11 @@ public class PedidoController {
         return ResponseEntity.ok(service.atualizarStatus(id, statusAlvo));
     }
 
+    @PatchMapping("/{id}/pagamento")
+    public ResponseEntity<PedidoResponseDTO> confirmarPagamento(@PathVariable Long id) {
+        return ResponseEntity.ok(service.confirmarPagamento(id));
+    }
+
     @DeleteMapping("/{id}")
     @Operation(
             summary = "Deletar pedido",
